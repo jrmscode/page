@@ -4,6 +4,7 @@ from page.scene import Scene
 from .snake import Snake
 from .food import Food
 from page.colors import Colors
+from page.ui.text import Text
 
 
 class SnakeScene(Scene):
@@ -20,6 +21,9 @@ class SnakeScene(Scene):
         self.food = Food(320, 320)
         self.entities.append(self.food)
         self.game_over = False
+        self.score_text = Text(
+            "Score: 0", color=Colors.CYBER_CYAN
+            )
 
 
     def update(self):
@@ -35,18 +39,13 @@ class SnakeScene(Scene):
     def draw(self, screen, camera):
         super().draw(screen, camera)
 
+        self.score_text.content = f"Score: {self.snake.length - 1}"
+        self.score_text.draw(screen, 10, 10)
+
         pygame.draw.rect(
             screen, 
             Colors.CYBER_PURPLE, 
             (0 - camera.x, 0 - camera.y, self.WORLD_WIDTH, self.WORLD_HEIGHT), 2)
-
-        # for x in range(0, self.WORLD_WIDTH, self.snake.cell_size):
-        #     pygame.draw.line(
-        #         screen,
-        #         (40, 40, 40),
-        #         (x - camera.x, 0 - camera.y),
-        #         (x - camera.x, self.WORLD_HEIGHT - camera.y)
-        #     )
 
 
     def get_camera_target(self):

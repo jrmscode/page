@@ -28,10 +28,11 @@ class Snake(Entity):
 
 
     def draw(self, screen, camera):
-       for index, (x, y) in enumerate(self.positions[-self.length:]):
+       segments = self.positions[-self.length:]
+       for index, (x, y) in enumerate(segments):
             color = self.color
 
-            if index == len(self.positions[-self.length:]) - 1 and self.is_dead:
+            if index == len(segments) - 1 and self.is_dead:
                 color = Colors.CYBER_RED_CARMESI
             
             pygame.draw.rect(
