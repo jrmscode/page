@@ -30,8 +30,12 @@ class Engine:
 
     def process_input(self):
         for event in pygame.event.get():
+
             if event.type == pygame.QUIT:
                 self.running = False
+            elif event.type == pygame.KEYDOWN:
+                if self.scene is not None:
+                    self.scene.handle_event(event)
 
 
     def start(self):
@@ -47,6 +51,7 @@ class Engine:
 
             # update the camera to follow the player
             target = self.scene.get_camera_target()
+
             if target is not None:
                 self.camera.follow(target)
 
@@ -63,3 +68,8 @@ class Engine:
             self.clock.tick(60)
 
         pygame.quit()
+
+
+    def load_scene(self, scene):
+        """ Load a new scene into the engine. """
+        self.scene = scene

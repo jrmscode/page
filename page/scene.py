@@ -23,3 +23,7 @@ class Scene:
 
     def get_camera_target(self):
         return None
+
+
+    def handle_event(self, event):
+        pass
