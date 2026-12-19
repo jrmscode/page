@@ -1,24 +1,19 @@
 import pygame
-from page.game import GameScene
+
 from page.camera import Camera
 
 
 class Engine:
-    """ The main game engine that handles the game loop and rendering. """
+    """The main game engine that handles the game loop and rendering."""
 
-    def __init__(self,
-                 width=320,
-                 height=180,
-                 title="PAGE"):
+    def __init__(self, width=320, height=180, title="PAGE"):
 
         # pygame setup
         pygame.init()
         self.width = width
         self.height = height
 
-        self.screen = pygame.display.set_mode(
-            (width, height)
-        )
+        self.screen = pygame.display.set_mode((width, height))
 
         pygame.display.set_caption(title)
         self.clock = pygame.time.Clock()
@@ -27,22 +22,17 @@ class Engine:
         self.scene = None
         self.camera = Camera()
 
-
     def process_input(self):
         for event in pygame.event.get():
-
             if event.type == pygame.QUIT:
                 self.running = False
-            elif event.type == pygame.KEYDOWN:
-                if self.scene is not None:
-                    self.scene.handle_event(event)
-
+            elif event.type == pygame.KEYDOWN and self.scene is not None:
+                self.scene.handle_event(event)
 
     def start(self):
 
         # poll events and update the screen
         while self.running:
-
             # process input events
             self.process_input()
 
@@ -69,7 +59,6 @@ class Engine:
 
         pygame.quit()
 
-
     def load_scene(self, scene):
-        """ Load a new scene into the engine. """
+        """Load a new scene into the engine."""
         self.scene = scene

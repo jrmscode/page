@@ -1,14 +1,17 @@
-import pygame
 import random
-from page.scene import Scene
-from .snake import Snake
-from .food import Food
+
+import pygame
+
 from page.colors import Colors
+from page.scene import Scene
 from page.ui.text import Text
+
+from .food import Food
+from .snake import Snake
 
 
 class SnakeScene(Scene):
-    """ Represents the game scene for the snake game. """
+    """Represents the game scene for the snake game."""
 
     WORLD_WIDTH = 640
     WORLD_HEIGHT = 640
@@ -22,41 +25,27 @@ class SnakeScene(Scene):
         self.entities.append(self.food)
         self.game_over = False
 
-        self.score_text = Text(
-            "SCORE: 0", color=Colors.CYBER_CYAN
-            )
+        self.score_text = Text("SCORE: 0", color=Colors.CYBER_CYAN)
 
-        self.length_text = Text(
-            "LENGTH: 1",
-            color=Colors.CYBER_PINK
-            )
+        self.length_text = Text("LENGTH: 1", color=Colors.CYBER_PINK)
 
-        self.game_over_text = Text(
-            "GAME OVER",
-            size=36,
-            color=Colors.CYBER_RED_CARMESI
-            )
+        self.game_over_text = Text("GAME OVER", size=36, color=Colors.CYBER_RED_CARMESI)
 
         self.restart_text = Text(
-            "PRESS R TO RESTART",
-            size=22,
-            color=Colors.CYBER_RED_CARMESI
-            )
-
+            "PRESS R TO RESTART", size=22, color=Colors.CYBER_RED_CARMESI
+        )
 
     def restart_game(self):
         self.__init__()  # Reinitialize the scene to restart the game
 
-
     def update(self):
         if self.game_over:
             return
-        
+
         super().update()
         self.check_world_bounds()
         self.check_collisions()
         self.check_self_collision()
-
 
     def draw(self, screen, camera):
         super().draw(screen, camera)
@@ -68,39 +57,30 @@ class SnakeScene(Scene):
         self.length_text.draw(screen, 10, 35)
 
         pygame.draw.rect(
-            screen, 
-            Colors.CYBER_PURPLE, 
-            (0 - camera.x, 0 - camera.y, self.WORLD_WIDTH, self.WORLD_HEIGHT), 2)
+            screen,
+            Colors.CYBER_PURPLE,
+            (0 - camera.x, 0 - camera.y, self.WORLD_WIDTH, self.WORLD_HEIGHT),
+            2,
+        )
 
         if self.game_over:
             center_x = screen.get_width() // 2
 
-            self.game_over_text.draw(
-                screen, 
-                center_x - 85,
-                70
-            )
+            self.game_over_text.draw(screen, center_x - 85, 70)
 
-            self.restart_text.draw(
-                screen, 
-                center_x - 100, 
-                110
-            )
-
+            self.restart_text.draw(screen, center_x - 100, 110)
 
     def get_camera_target(self):
         return self.snake
 
-
     def check_world_bounds(self):
         if (
-            self.snake.x < 0 
-            or self.snake.x >= self.WORLD_WIDTH 
-            or self.snake.y < 0 
+            self.snake.x < 0
+            or self.snake.x >= self.WORLD_WIDTH
+            or self.snake.y < 0
             or self.snake.y >= self.WORLD_HEIGHT
         ):
             self.game_over = True
-
 
     def check_collisions(self):
         # check for collision between snake and food
@@ -108,10 +88,15 @@ class SnakeScene(Scene):
             self.snake.on_collision(self.food)
             self.food.on_collision(self.snake)
 
-            random_x = random.randint(0, self.WORLD_WIDTH // self.snake.cell_size - 1) * self.snake.cell_size
-            random_y = random.randint(0, self.WORLD_HEIGHT // self.snake.cell_size - 1) * self.snake.cell_size
+            random_x = (
+                random.randint(0, self.WORLD_WIDTH // self.snake.cell_size - 1)
+                * self.snake.cell_size
+            )
+            random_y = (
+                random.randint(0, self.WORLD_HEIGHT // self.snake.cell_size - 1)
+                * self.snake.cell_size
+            )
             self.food.respawn(random_x, random_y)
-
 
     def check_self_collision(self):
         # check for collision between snake and itself
@@ -124,15 +109,10 @@ class SnakeScene(Scene):
             self.snake.is_dead = True
             self.game_over = True
 
-
     def handle_event(self, event):
         print(f"Game Over: {self.game_over}")
         print(f"Event type: {event.type}, Event key: {pygame.key.name(event.key)}")
 
-        if (
-            self.game_over
-            and event.type == pygame.KEYDOWN
-            and event.key == pygame.K_r
-        ):
+        if self.game_over and event.type == pygame.KEYDOWN and event.key == pygame.K_r:
             print("Restarting game...")
             self.restart_game()

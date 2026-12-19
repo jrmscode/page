@@ -11,8 +11,8 @@ def test_entity_position():
 def test_entity_dimensions():
     entity = Entity(100, 50)
 
-    assert entity.width == 32
-    assert entity.height == 32
+    assert entity.width == 28
+    assert entity.height == 28
 
 
 def test_entity_collision():

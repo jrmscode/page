@@ -1,10 +1,11 @@
 import pygame
-from page.entity import Entity
+
 from page.colors import Colors
+from page.entity import Entity
 
 
 class Snake(Entity):
-    """ Represents the snake in the game. """
+    """Represents the snake in the game."""
 
     LEFT = "LEFT"
     RIGHT = "RIGHT"
@@ -26,26 +27,18 @@ class Snake(Entity):
         self.positions = [(x, y)]
         self.is_dead = False
 
-
     def draw(self, screen, camera):
-       segments = self.positions[-self.length:]
-       for index, (x, y) in enumerate(segments):
+        segments = self.positions[-self.length :]
+        for index, (x, y) in enumerate(segments):
             color = self.color
 
             if index == len(segments) - 1 and self.is_dead:
                 color = Colors.CYBER_RED_CARMESI
-            
-            pygame.draw.rect(
-                screen, color,
-                (
-                    x - camera.x,
-                    y - camera.y,
-                    self.width,
-                    self.height
-                )
-            )    
 
-    
+            pygame.draw.rect(
+                screen, color, (x - camera.x, y - camera.y, self.width, self.height)
+            )
+
     def handle_input(self):
         keys = pygame.key.get_pressed()
 
@@ -60,7 +53,6 @@ class Snake(Entity):
 
         elif keys[pygame.K_DOWN] and self.direction != self.UP:
             self.direction = self.DOWN
-
 
     def move(self):
         if self.direction == self.LEFT:
@@ -80,11 +72,12 @@ class Snake(Entity):
             print(f"Snake moved down to {self.x}, {self.y}")
 
         self.positions.append((self.x, self.y))
-        self.positions = self.positions[-self.length:]  # Keep only the last 'length' positions
-
+        self.positions = self.positions[
+            -self.length :
+        ]  # Keep only the last 'length' positions
 
     def update(self):
-                
+
         self.handle_input()
 
         self.frames += 1
@@ -92,7 +85,6 @@ class Snake(Entity):
         if self.frames >= 15:
             self.frames = 0
             self.move()
-
 
     def on_collision(self, other):
         # change snake when it collides with food
