@@ -2,6 +2,8 @@ import pygame
 
 from page.camera import Camera
 
+from .input.input_manager import InputManager
+
 
 class Engine:
     """The main game engine that handles the game loop and rendering."""
@@ -21,6 +23,8 @@ class Engine:
 
         self.scene = None
         self.camera = Camera()
+
+        self.input = InputManager()
 
     def process_input(self):
         for event in pygame.event.get():
