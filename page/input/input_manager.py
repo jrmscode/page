@@ -4,10 +4,10 @@ import pygame
 class InputManager:
     def __init__(self):
         self.bindings = {
-            "LEFT": pygame.K_LEFT,
-            "RIGHT": pygame.K_RIGHT,
-            "UP": pygame.K_UP,
-            "DOWN": pygame.K_DOWN,
+            "LEFT": pygame.K_a,
+            "RIGHT": pygame.K_d,
+            "UP": pygame.K_w,
+            "DOWN": pygame.K_s,
         }
 
     def is_down(self, action):
