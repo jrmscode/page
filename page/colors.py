@@ -1,5 +1,5 @@
 class Colors:
-    """ A class that contains a list of colors. """
+    """A class that contains a list of colors."""
 
     BACKGROUND = (0, 0, 0)
     CYBER_CYAN = (0, 255, 255)

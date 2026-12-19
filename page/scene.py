@@ -1,9 +1,8 @@
 class Scene:
-    """ A scene that contains a list of entities. """
+    """A scene that contains a list of entities."""
 
     def __init__(self):
         self.entities = []
-
 
     def update(self):
         for entity in self.entities:
@@ -11,19 +10,15 @@ class Scene:
 
         self.check_collisions()
 
-
     def draw(self, screen, camera):
         for entity in self.entities:
             entity.draw(screen, camera)
 
-
     def check_collisions(self):
         pass
 
-
     def get_camera_target(self):
         return None
-
 
     def handle_event(self, event):
         pass
