@@ -40,7 +40,7 @@ class SnakeScene(Scene):
         self.restart_text = Text(
             "PRESS R TO RESTART",
             size=22,
-            color=Colors.CYBER_CYAN
+            color=Colors.CYBER_RED_CARMESI
             )
 
 
