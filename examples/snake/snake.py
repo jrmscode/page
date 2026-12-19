@@ -12,7 +12,7 @@ class Snake(Entity):
     UP = "UP"
     DOWN = "DOWN"
 
-    def __init__(self, x, y):
+    def __init__(self, x, y, input_manager):
 
         super().__init__(
             x,
@@ -26,6 +26,7 @@ class Snake(Entity):
         self.length = 1
         self.positions = [(x, y)]
         self.is_dead = False
+        self.input_manager = input_manager
 
     def draw(self, screen, camera):
         segments = self.positions[-self.length :]
@@ -40,18 +41,17 @@ class Snake(Entity):
             )
 
     def handle_input(self):
-        keys = pygame.key.get_pressed()
 
-        if keys[pygame.K_LEFT] and self.direction != self.RIGHT:
+        if self.input_manager.is_down("LEFT") and self.direction != self.RIGHT:
             self.direction = self.LEFT
 
-        elif keys[pygame.K_RIGHT] and self.direction != self.LEFT:
+        elif self.input_manager.is_down("RIGHT") and self.direction != self.LEFT:
             self.direction = self.RIGHT
 
-        elif keys[pygame.K_UP] and self.direction != self.DOWN:
+        elif self.input_manager.is_down("UP") and self.direction != self.DOWN:
             self.direction = self.UP
 
-        elif keys[pygame.K_DOWN] and self.direction != self.UP:
+        elif self.input_manager.is_down("DOWN") and self.direction != self.UP:
             self.direction = self.DOWN
 
     def move(self):

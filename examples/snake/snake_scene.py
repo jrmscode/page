@@ -16,10 +16,11 @@ class SnakeScene(Scene):
     WORLD_WIDTH = 640
     WORLD_HEIGHT = 640
 
-    def __init__(self):
+    def __init__(self, input_manager):
         super().__init__()
 
-        self.snake = Snake(100, 100)
+        self.input_manager = input_manager
+        self.snake = Snake(100, 100, input_manager)
         self.entities.append(self.snake)
         self.food = Food(320, 320)
         self.entities.append(self.food)
@@ -36,7 +37,7 @@ class SnakeScene(Scene):
         )
 
     def restart_game(self):
-        self.__init__()  # Reinitialize the scene to restart the game
+        self.__init__(self.input_manager)  # Reinitialize the scene to restart the game
 
     def update(self):
         if self.game_over:
