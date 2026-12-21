@@ -26,9 +26,9 @@ class SnakeScene(Scene):
         self.entities.append(self.food)
         self.game_over = False
 
-        self.score_text = Text("SCORE: 0", color=Colors.CYBER_CYAN)
+        self.score_text = Text("SCORE: 0", color=Colors.CYBER_GREEN_MINT)
 
-        self.length_text = Text("LENGTH: 1", color=Colors.CYBER_PINK)
+        self.length_text = Text("LENGTH: 1", color=Colors.CYBER_GREEN_MINT)
 
         self.game_over_text = Text("GAME OVER", size=36, color=Colors.CYBER_RED_CARMESI)
 
