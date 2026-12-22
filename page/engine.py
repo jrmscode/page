@@ -53,7 +53,8 @@ class Engine:
                 self.camera.follow(target)
 
             # clear the screen
-            self.screen.fill((0, 0, 100))
+            # self.screen.fill((0, 0, 0))
+            self.screen.fill(self.scene.get_background_color())
 
             # draw the scene
             self.scene.draw(self.screen, self.camera)

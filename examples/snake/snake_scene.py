@@ -137,3 +137,9 @@ class SnakeScene(Scene):
         if self.game_over and event.type == pygame.KEYDOWN and event.key == pygame.K_r:
             print("Restarting game...")
             self.restart_game()
+
+    def get_background_color(self):
+        if self.game_over:
+            return Colors.CYBER_DARK_BURGUNDY
+
+        return Colors.CYBER_MIDNIGHT

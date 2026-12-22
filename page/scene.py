@@ -1,3 +1,6 @@
+from page.colors import Colors
+
+
 class Scene:
     """A scene that contains a list of entities."""
 
@@ -22,3 +25,6 @@ class Scene:
 
     def handle_event(self, event):
         pass
+
+    def get_background_color(self):
+        return Colors.BLACK
