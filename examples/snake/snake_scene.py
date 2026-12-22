@@ -19,12 +19,12 @@ class SnakeScene(Scene):
     def __init__(self, input_manager):
         super().__init__()
 
+        self.game_over = False
         self.input_manager = input_manager
         self.snake = Snake(100, 100, input_manager)
         self.entities.append(self.snake)
         self.food = Food(320, 320)
         self.entities.append(self.food)
-        self.game_over = False
 
         self.score_text = Text("SCORE: 0", color=Colors.CYBER_GREEN_MINT)
 
@@ -36,8 +36,30 @@ class SnakeScene(Scene):
             "PRESS R TO RESTART", size=22, color=Colors.CYBER_RED_CARMESI
         )
 
+        self.reset_game()
+
+    def reset_game(self):
+        self.game_over = False
+        self.snake = Snake(100, 100, self.input_manager)
+
+        random_x = (
+            random.randint(0, self.WORLD_WIDTH // self.snake.cell_size - 1)
+            * self.snake.cell_size
+        )
+        random_y = (
+            random.randint(0, self.WORLD_HEIGHT // self.snake.cell_size - 1)
+            * self.snake.cell_size
+        )
+
+        self.food = Food(random_x, random_y)
+        self.entities = [self.snake, self.food]
+
+        self.score_text.content = "SCORE: 0"
+        self.length_text.content = "LENGTH: 1"
+
     def restart_game(self):
-        self.__init__(self.input_manager)  # Reinitialize the scene to restart the game
+        print("Restarting game...")
+        self.reset_game()
 
     def update(self):
         if self.game_over:
@@ -66,9 +88,7 @@ class SnakeScene(Scene):
 
         if self.game_over:
             center_x = screen.get_width() // 2
-
             self.game_over_text.draw(screen, center_x - 85, 70)
-
             self.restart_text.draw(screen, center_x - 100, 110)
 
     def get_camera_target(self):

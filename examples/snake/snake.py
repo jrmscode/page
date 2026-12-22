@@ -21,7 +21,7 @@ class Snake(Entity):
         )
 
         self.cell_size = 32
-        self.direction = self.RIGHT
+        self.direction = None
         self.frames = 0
         self.length = 1
         self.positions = [(x, y)]
@@ -79,6 +79,9 @@ class Snake(Entity):
     def update(self):
 
         self.handle_input()
+
+        if self.direction is None:
+            return
 
         self.frames += 1
 

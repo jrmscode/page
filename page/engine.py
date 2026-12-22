@@ -1,3 +1,5 @@
+import asyncio
+
 import pygame
 
 from page.camera import Camera
@@ -33,7 +35,8 @@ class Engine:
             elif event.type == pygame.KEYDOWN and self.scene is not None:
                 self.scene.handle_event(event)
 
-    def start(self):
+    async def start(self):
+        print("ENGINE START:", id(self))
 
         # poll events and update the screen
         while self.running:
@@ -50,7 +53,7 @@ class Engine:
                 self.camera.follow(target)
 
             # clear the screen
-            self.screen.fill((0, 0, 0))
+            self.screen.fill((0, 0, 100))
 
             # draw the scene
             self.scene.draw(self.screen, self.camera)
@@ -58,8 +61,22 @@ class Engine:
             # update the display
             pygame.display.flip()
 
+            if pygame.time.get_ticks() % 1000 < 20:  # Print FPS every second
+                print(f"FPS: {self.clock.get_fps():.2f}")
+                print(
+                    "RENDER:",
+                    "scene=",
+                    id(self.scene),
+                    "surface=",
+                    id(self.screen),
+                    "game_over=",
+                    self.scene.game_over,
+                )
+
             # limit the frame rate to 60 frames per second
             self.clock.tick(60)
+
+            await asyncio.sleep(0)  # Yield control to the event loop
 
         pygame.quit()
 
