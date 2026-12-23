@@ -42,16 +42,28 @@ class Snake(Entity):
 
     def handle_input(self):
 
-        if self.input_manager.is_down("LEFT") and self.direction != self.RIGHT:
+        if (
+            self.input_manager.is_down("LEFT")
+            or self.input_manager.consume_pending_touch_actions("LEFT")
+        ) and self.direction != self.RIGHT:
             self.direction = self.LEFT
 
-        elif self.input_manager.is_down("RIGHT") and self.direction != self.LEFT:
+        elif (
+            self.input_manager.is_down("RIGHT")
+            or self.input_manager.consume_pending_touch_actions("RIGHT")
+        ) and self.direction != self.LEFT:
             self.direction = self.RIGHT
 
-        elif self.input_manager.is_down("UP") and self.direction != self.DOWN:
+        elif (
+            self.input_manager.is_down("UP")
+            or self.input_manager.consume_pending_touch_actions("UP")
+        ) and self.direction != self.DOWN:
             self.direction = self.UP
 
-        elif self.input_manager.is_down("DOWN") and self.direction != self.UP:
+        elif (
+            self.input_manager.is_down("DOWN")
+            or self.input_manager.consume_pending_touch_actions("DOWN")
+        ) and self.direction != self.UP:
             self.direction = self.DOWN
 
     def move(self):

@@ -33,8 +33,11 @@ class Engine:
 
     def process_input(self):
         for event in pygame.event.get():
+            self.input.handle_event(event)
+
             if event.type == pygame.QUIT:
                 self.running = False
+
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
                     self.running = False

@@ -10,6 +10,9 @@ class FakeInputManager:
     def is_down(self, action):
         return action in self.pressed_actions
 
+    def consume_pending_touch_actions(self, action):
+        return False
+
 
 @pytest.mark.parametrize(
     ("direction", "opposite_action"),
