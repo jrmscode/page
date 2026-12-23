@@ -11,3 +11,5 @@ class Colors:
     CYBER_BLUE = (50, 80, 255)
     CYBER_YELLOW = (243, 230, 0)
     CYBER_RED_CARMESI = (197, 0, 60)
+    NEON_AMBER = (255, 191, 0)
+    DARK_VIOLET = (26, 16, 48)

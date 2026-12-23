@@ -3,7 +3,6 @@ import asyncio
 import pygame
 
 from page.camera import Camera
-from page.colors import Colors
 
 from .input.input_manager import InputManager
 
@@ -15,10 +14,8 @@ class Engine:
 
         # pygame setup
         pygame.init()
+
         self.paused = False
-        self.fuente_retro = pygame.font.SysFont(
-            "fixedsys, consolas, monaco, dejavusansmono, couriernew", 24, bold=True
-        )
 
         self.width = width
         self.height = height
@@ -67,20 +64,13 @@ class Engine:
                 self.camera.follow(target)
 
             # clear the screen
-            # self.screen.fill((0, 0, 0))
-            self.screen.fill(self.scene.get_background_color())
+            self.screen.fill(self.scene.get_background_color(self.paused))
 
             # draw the scene
             self.scene.draw(self.screen, self.camera)
 
             if self.paused:
-                pause_text = self.fuente_retro.render(
-                    "PAUSED - PRESS P TO RESUME | ESC TO EXIT",
-                    True,
-                    Colors.CYBER_YELLOW,
-                )
-                text_rect = pause_text.get_rect(center=self.screen.get_rect().center)
-                self.screen.blit(pause_text, text_rect)
+                self.scene.draw_pause(self.screen)
 
             # update the display
             pygame.display.flip()

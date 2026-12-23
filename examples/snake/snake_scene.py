@@ -36,6 +36,10 @@ class SnakeScene(Scene):
             "PRESS R TO RESTART", size=22, color=Colors.CYBER_RED_CARMESI
         )
 
+        self.pause_text = Text(
+            "PAUSED - PRESS P TO RESUME", size=24, color=Colors.NEON_AMBER
+        )
+
         self.reset_game()
 
     def reset_game(self):
@@ -91,6 +95,9 @@ class SnakeScene(Scene):
             self.game_over_text.draw(screen, center_x - 85, 70)
             self.restart_text.draw(screen, center_x - 100, 110)
 
+    def draw_pause(self, screen):
+        self.pause_text.draw(screen, 40, screen.get_height() // 2)
+
     def get_camera_target(self):
         return self.snake
 
@@ -138,8 +145,10 @@ class SnakeScene(Scene):
             print("Restarting game...")
             self.restart_game()
 
-    def get_background_color(self):
+    def get_background_color(self, paused=False):
         if self.game_over:
             return Colors.CYBER_DARK_BURGUNDY
+        if paused:
+            return Colors.DARK_VIOLET
 
         return Colors.CYBER_MIDNIGHT
