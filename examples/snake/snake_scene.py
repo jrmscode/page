@@ -114,13 +114,18 @@ class SnakeScene(Scene):
             2,
         )
 
+        center_x = screen.get_width() // 2
+        center_y = screen.get_height() // 2
+
         if self.game_over:
-            center_x = screen.get_width() // 2
-            self.game_over_text.draw(screen, center_x - 85, 70)
-            self.restart_text.draw(screen, center_x - 100, 110)
+            self.game_over_text.draw_centered(screen, (center_x, center_y - 20))
+            self.restart_text.draw_centered(screen, (center_x, center_y + 25))
 
     def draw_pause(self, screen):
-        self.pause_text.draw(screen, 40, screen.get_height() // 2)
+        self.pause_text.draw_centered(
+            screen,
+            (screen.get_width() // 2, screen.get_height() // 2),
+        )
 
     def get_camera_target(self):
         return self.snake
