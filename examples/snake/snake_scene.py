@@ -1,4 +1,5 @@
 import random
+from pathlib import Path
 
 import pygame
 
@@ -17,6 +18,14 @@ class SnakeScene(Scene):
     WORLD_HEIGHT = 640
 
     def __init__(self, input_manager):
+        texture_path = (
+            Path(__file__).resolve().parents[2]
+            / "page"
+            / "assets"
+            / "image_4463fccd.jpg"
+        )
+        self.outside_texture = pygame.image.load(str(texture_path)).convert()
+
         super().__init__()
 
         self.game_over = False
@@ -75,13 +84,28 @@ class SnakeScene(Scene):
         self.check_self_collision()
 
     def draw(self, screen, camera):
+        texture = self.outside_texture
+
+        for y in range(0, screen.get_height(), texture.get_height()):
+            for x in range(0, screen.get_width(), texture.get_width()):
+                screen.blit(texture, (x, y))
+
+        board_rect = pygame.Rect(
+            -camera.x,
+            -camera.y,
+            self.WORLD_WIDTH,
+            self.WORLD_HEIGHT,
+        )
+
+        pygame.draw.rect(screen, Colors.CYBER_MIDNIGHT, board_rect)
+
         super().draw(screen, camera)
 
         self.score_text.content = f"SCORE: {self.snake.length - 1}"
-        self.score_text.draw(screen, 10, 10)
+        self.score_text.draw(screen, 10 - camera.x, 10 - camera.y)
 
         self.length_text.content = f"LENGTH: {self.snake.length}"
-        self.length_text.draw(screen, 10, 35)
+        self.length_text.draw(screen, 10 - camera.x, 35 - camera.y)
 
         pygame.draw.rect(
             screen,

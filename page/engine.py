@@ -64,7 +64,16 @@ class Engine:
             target = self.scene.get_camera_target()
 
             if target is not None:
-                self.camera.follow(target)
+                self.camera.follow(
+                    target,
+                    self.width,
+                    self.height,
+                    self.scene.WORLD_WIDTH,
+                    self.scene.WORLD_HEIGHT,
+                )
+            else:
+                self.camera.x = 0
+                self.camera.y = 0
 
             # clear the screen
             self.screen.fill(self.scene.get_background_color(self.paused))
