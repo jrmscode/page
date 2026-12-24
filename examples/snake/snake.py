@@ -69,19 +69,19 @@ class Snake(Entity):
     def move(self):
         if self.direction == self.LEFT:
             self.x -= self.cell_size
-            print(f"Snake moved left to {self.x}, {self.y}")
+            # print(f"Snake moved left to {self.x}, {self.y}")
 
         elif self.direction == self.RIGHT:
             self.x += self.cell_size
-            print(f"Snake moved right to {self.x}, {self.y}")
+            # print(f"Snake moved right to {self.x}, {self.y}")
 
         elif self.direction == self.UP:
             self.y -= self.cell_size
-            print(f"Snake moved up to {self.x}, {self.y}")
+            # print(f"Snake moved up to {self.x}, {self.y}")
 
         elif self.direction == self.DOWN:
             self.y += self.cell_size
-            print(f"Snake moved down to {self.x}, {self.y}")
+            # print(f"Snake moved down to {self.x}, {self.y}")
 
         self.positions.append((self.x, self.y))
         self.positions = self.positions[

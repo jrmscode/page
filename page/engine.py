@@ -3,6 +3,9 @@ import asyncio
 import pygame
 
 from page.camera import Camera
+from page.colors import Colors
+from page.ui.button import Button
+from page.ui.pause_overlay import PauseOverlay
 
 from .input.input_manager import InputManager
 
@@ -16,11 +19,19 @@ class Engine:
         pygame.init()
 
         self.paused = False
-
+        self.pause_overlay = PauseOverlay()
         self.width = width
         self.height = height
 
         self.screen = pygame.display.set_mode((width, height))
+
+        self.pause_button = Button(
+            "PAUSE",
+            (0, 0, 220, 52),
+            font_size=24,
+            background_color=Colors.DARK_VIOLET,
+            text_color=Colors.CYBER_CYAN,
+        )
 
         pygame.display.set_caption(title)
         self.clock = pygame.time.Clock()
@@ -32,8 +43,43 @@ class Engine:
         self.input = InputManager()
 
     def process_input(self):
+
+        self.pause_button.rect.midbottom = (
+            self.screen.get_width() // 2,
+            self.screen.get_height() - 12,
+        )
+
+        pointer_events = (
+            pygame.FINGERDOWN,
+            pygame.FINGERUP,
+            pygame.MOUSEBUTTONDOWN,
+            pygame.MOUSEBUTTONUP,
+        )
+
         for event in pygame.event.get():
-            self.input.handle_event(event)
+            if event.type in pointer_events:
+                if event.type in (
+                    pygame.MOUSEBUTTONDOWN,
+                    pygame.MOUSEBUTTONUP,
+                ) and getattr(event, "touch", False):
+                    continue
+
+                consumed, clicked = self.pause_button.handle_event(event, self.screen)
+
+                if clicked:
+                    self.paused = not self.paused
+                    print("PAUSED:", self.paused)
+
+                if consumed:
+                    continue
+
+                if self.scene is not None and self.scene.handle_event(event):
+                    print("EVENT CONSUMED BY SCENE")
+                    continue
+
+                print("SENDING EVENT TO INPUT MANAGER")
+                self.input.handle_event(event)
+                continue
 
             if event.type == pygame.QUIT:
                 self.running = False
@@ -82,7 +128,11 @@ class Engine:
             self.scene.draw(self.screen, self.camera)
 
             if self.paused:
-                self.scene.draw_pause(self.screen)
+                # self.scene.draw_pause(self.screen)
+                self.pause_overlay.draw(self.screen)
+
+            self.pause_button.text = "RESUME" if self.paused else "PAUSE"
+            self.pause_button.draw(self.screen)
 
             # update the display
             pygame.display.flip()
