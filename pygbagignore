@@ -1,0 +1,21 @@
+# Control de versiones y entornos
+.git/
+.github/
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+
+# Carpetas de compilación y pruebas
+build/
+dist/
+tests/
+docs/
+
+# Archivos de desarrollo o pesados que no usa el juego
+*.md
+*.psd
+*.blend
+.vscode/
+.idea/

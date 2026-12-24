@@ -1,9 +1,11 @@
 import random
+from pathlib import Path
 
 import pygame
 
 from page.colors import Colors
 from page.scene import Scene
+from page.ui.button import Button
 from page.ui.text import Text
 
 from .food import Food
@@ -17,27 +19,69 @@ class SnakeScene(Scene):
     WORLD_HEIGHT = 640
 
     def __init__(self, input_manager):
+        texture_path = (
+            Path(__file__).resolve().parents[2]
+            / "page"
+            / "assets"
+            / "image_4463fccd.jpg"
+        )
+        self.outside_texture = pygame.image.load(str(texture_path)).convert()
+        self._outside_background = None
+        self._outside_background_size = None
+
         super().__init__()
 
+        self.game_over = False
         self.input_manager = input_manager
         self.snake = Snake(100, 100, input_manager)
         self.entities.append(self.snake)
         self.food = Food(320, 320)
         self.entities.append(self.food)
-        self.game_over = False
 
-        self.score_text = Text("SCORE: 0", color=Colors.CYBER_CYAN)
+        self.score_text = Text("SCORE: 0", color=Colors.CYBER_GREEN_MINT)
 
-        self.length_text = Text("LENGTH: 1", color=Colors.CYBER_PINK)
+        self.length_text = Text("LENGTH: 1", color=Colors.CYBER_GREEN_MINT)
 
         self.game_over_text = Text("GAME OVER", size=36, color=Colors.CYBER_RED_CARMESI)
 
-        self.restart_text = Text(
-            "PRESS R TO RESTART", size=22, color=Colors.CYBER_RED_CARMESI
+        # self.restart_text = Text(
+        #     "PRESS R TO RESTART", size=22, color=Colors.CYBER_RED_CARMESI
+        # )
+        self.restart_button = Button(
+            "PRESS (R)",
+            (0, 0, 220, 52),
+            font_size=24,
+            background_color=Colors.CYBER_RED_CARMESI,
         )
 
+        self.pause_text = Text(
+            "PAUSED - PRESS (P) TO RESUME", size=24, color=Colors.NEON_AMBER
+        )
+
+        self.reset_game()
+
+    def reset_game(self):
+        self.game_over = False
+        self.snake = Snake(100, 100, self.input_manager)
+
+        random_x = (
+            random.randint(0, self.WORLD_WIDTH // self.snake.cell_size - 1)
+            * self.snake.cell_size
+        )
+        random_y = (
+            random.randint(0, self.WORLD_HEIGHT // self.snake.cell_size - 1)
+            * self.snake.cell_size
+        )
+
+        self.food = Food(random_x, random_y)
+        self.entities = [self.snake, self.food]
+
+        self.score_text.content = "SCORE: 0"
+        self.length_text.content = "LENGTH: 1"
+
     def restart_game(self):
-        self.__init__(self.input_manager)  # Reinitialize the scene to restart the game
+        print("Restarting game...")
+        self.reset_game()
 
     def update(self):
         if self.game_over:
@@ -49,13 +93,37 @@ class SnakeScene(Scene):
         self.check_self_collision()
 
     def draw(self, screen, camera):
+        size = screen.get_size()
+
+        if self._outside_background is None or self._outside_background_size != size:
+            background = pygame.Surface(size).convert()
+            texture = self.outside_texture
+
+            for y in range(0, size[1], texture.get_height()):
+                for x in range(0, size[0], texture.get_width()):
+                    background.blit(texture, (x, y))
+
+            self._outside_background = background
+            self._outside_background_size = size
+
+        screen.blit(self._outside_background, (0, 0))
+
+        board_rect = pygame.Rect(
+            -camera.x,
+            -camera.y,
+            self.WORLD_WIDTH,
+            self.WORLD_HEIGHT,
+        )
+
+        pygame.draw.rect(screen, Colors.CYBER_MIDNIGHT, board_rect)
+
         super().draw(screen, camera)
 
         self.score_text.content = f"SCORE: {self.snake.length - 1}"
-        self.score_text.draw(screen, 10, 10)
+        self.score_text.draw(screen, 10 - camera.x, 10 - camera.y)
 
         self.length_text.content = f"LENGTH: {self.snake.length}"
-        self.length_text.draw(screen, 10, 35)
+        self.length_text.draw(screen, 10 - camera.x, 35 - camera.y)
 
         pygame.draw.rect(
             screen,
@@ -66,10 +134,17 @@ class SnakeScene(Scene):
 
         if self.game_over:
             center_x = screen.get_width() // 2
+            center_y = screen.get_height() // 2
 
-            self.game_over_text.draw(screen, center_x - 85, 70)
+            self.game_over_text.draw_centered(screen, (center_x, center_y - 20))
+            self.restart_button.rect.center = (center_x, center_y + 40)
+            self.restart_button.draw(screen)
 
-            self.restart_text.draw(screen, center_x - 100, 110)
+    def draw_pause(self, screen):
+        self.pause_text.draw_centered(
+            screen,
+            (screen.get_width() // 2, screen.get_height() // 2),
+        )
 
     def get_camera_target(self):
         return self.snake
@@ -111,9 +186,28 @@ class SnakeScene(Scene):
             self.game_over = True
 
     def handle_event(self, event):
-        print(f"Game Over: {self.game_over}")
-        print(f"Event type: {event.type}, Event key: {pygame.key.name(event.key)}")
-
         if self.game_over and event.type == pygame.KEYDOWN and event.key == pygame.K_r:
             print("Restarting game...")
             self.restart_game()
+            return True
+
+        if self.game_over:
+            screen = pygame.display.get_surface()
+
+            if screen is not None:
+                consumed, clicked = self.restart_button.handle_event(event, screen)
+
+                if clicked:
+                    self.restart_game()
+
+                return consumed
+
+        return False
+
+    def get_background_color(self, paused=False):
+        if self.game_over:
+            return Colors.CYBER_DARK_BURGUNDY
+        if paused:
+            return Colors.DARK_VIOLET
+
+        return Colors.CYBER_MIDNIGHT

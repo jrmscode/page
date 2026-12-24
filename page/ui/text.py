@@ -9,5 +9,9 @@ class Text:
 
     def draw(self, screen, x, y):
         surface = self.font.render(self.content, True, self.color)
-
         screen.blit(surface, (x, y))
+
+    def draw_centered(self, screen, center):
+        surface = self.font.render(self.content, True, self.color)
+        rect = surface.get_rect(center=center)
+        screen.blit(surface, rect)
