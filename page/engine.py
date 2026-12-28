@@ -66,12 +66,13 @@ class Engine:
         )
 
         for event in pygame.event.get():
-            if self.sfx is not None and event.type in (
-                pygame.FINGERDOWN,
-                pygame.MOUSEBUTTONDOWN,
-                pygame.KEYDOWN,
-            ):
-                self.sfx.unlock()
+            if self.sfx is not None:
+                if event.type in (
+                    pygame.FINGERDOWN,
+                    pygame.MOUSEBUTTONDOWN,
+                    pygame.KEYDOWN,
+                ):
+                    self.sfx.unlock()
 
             if event.type in pointer_events:
                 if event.type in (
