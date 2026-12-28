@@ -11,7 +11,7 @@ class Entity:
         self.width = width
         self.height = height
 
-    def update(self):
+    def update(self, dt):
         pass
 
     def draw(self, screen, camera):

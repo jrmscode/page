@@ -7,9 +7,9 @@ class Scene:
     def __init__(self):
         self.entities = []
 
-    def update(self):
+    def update(self, dt):
         for entity in self.entities:
-            entity.update()
+            entity.update(dt)
 
         self.check_collisions()
 

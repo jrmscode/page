@@ -23,7 +23,7 @@ class SnakeScene(Scene):
             Path(__file__).resolve().parents[2]
             / "page"
             / "assets"
-            / "image_4463fccd.jpg"
+            / "image_baaad149.jpg"
         )
         self.outside_texture = pygame.image.load(str(texture_path)).convert()
         self._outside_background = None
@@ -83,30 +83,18 @@ class SnakeScene(Scene):
         print("Restarting game...")
         self.reset_game()
 
-    def update(self):
+    def update(self, dt):
         if self.game_over:
             return
 
-        super().update()
+        super().update(dt)
         self.check_world_bounds()
         self.check_collisions()
         self.check_self_collision()
 
     def draw(self, screen, camera):
         size = screen.get_size()
-
-        if self._outside_background is None or self._outside_background_size != size:
-            background = pygame.Surface(size).convert()
-            texture = self.outside_texture
-
-            for y in range(0, size[1], texture.get_height()):
-                for x in range(0, size[0], texture.get_width()):
-                    background.blit(texture, (x, y))
-
-            self._outside_background = background
-            self._outside_background_size = size
-
-        screen.blit(self._outside_background, (0, 0))
+        screen_rect = screen.get_rect()
 
         board_rect = pygame.Rect(
             -camera.x,
@@ -115,20 +103,38 @@ class SnakeScene(Scene):
             self.WORLD_HEIGHT,
         )
 
-        pygame.draw.rect(screen, Colors.CYBER_MIDNIGHT, board_rect)
+        if board_rect.contains(screen_rect):
+            screen.fill(Colors.CYBER_MIDNIGHT)
+        else:
+            if (
+                self._outside_background is None
+                or self._outside_background_size != size
+            ):
+                background = pygame.Surface(size).convert()
+                texture = self.outside_texture
+
+                for y in range(0, size[1], texture.get_height()):
+                    for x in range(0, size[0], texture.get_width()):
+                        background.blit(texture, (x, y))
+
+                self._outside_background = background
+                self._outside_background_size = size
+
+            screen.blit(self._outside_background, (0, 0))
+            pygame.draw.rect(screen, Colors.CYBER_MIDNIGHT, board_rect)
 
         super().draw(screen, camera)
 
         self.score_text.content = f"SCORE: {self.snake.length - 1}"
-        self.score_text.draw(screen, 10 - camera.x, 10 - camera.y)
+        self.score_text.draw(screen, 10, 10)
 
         self.length_text.content = f"LENGTH: {self.snake.length}"
-        self.length_text.draw(screen, 10 - camera.x, 35 - camera.y)
+        self.length_text.draw(screen, 10, 35)
 
         pygame.draw.rect(
             screen,
             Colors.CYBER_PURPLE,
-            (0 - camera.x, 0 - camera.y, self.WORLD_WIDTH, self.WORLD_HEIGHT),
+            (-camera.x, -camera.y, self.WORLD_WIDTH, self.WORLD_HEIGHT),
             2,
         )
 
@@ -187,7 +193,6 @@ class SnakeScene(Scene):
 
     def handle_event(self, event):
         if self.game_over and event.type == pygame.KEYDOWN and event.key == pygame.K_r:
-            print("Restarting game...")
             self.restart_game()
             return True
 

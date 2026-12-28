@@ -28,6 +28,9 @@ class Snake(Entity):
         self.is_dead = False
         self.input_manager = input_manager
 
+        self.move_timer = 0.0
+        self.move_interval = 0.25
+
     def draw(self, screen, camera):
         segments = self.positions[-self.length :]
         for index, (x, y) in enumerate(segments):
@@ -88,17 +91,15 @@ class Snake(Entity):
             -self.length :
         ]  # Keep only the last 'length' positions
 
-    def update(self):
-
+    def update(self, dt):
         self.handle_input()
 
-        if self.direction is None:
+        if self.direction is None or self.is_dead:
             return
 
-        self.frames += 1
-
-        if self.frames >= 15:
-            self.frames = 0
+        self.move_timer += dt
+        if self.move_timer >= self.move_interval:
+            self.move_timer -= self.move_interval
             self.move()
 
     def on_collision(self, other):

@@ -1,4 +1,5 @@
 import asyncio
+import time
 
 import pygame
 
@@ -14,9 +15,15 @@ class Engine:
     """The main game engine that handles the game loop and rendering."""
 
     def __init__(self, width=320, height=180, title="PAGE"):
-
         # pygame setup
         pygame.init()
+
+        self.profile_timer = 0.0
+        self.profile_frames = 0
+
+        self.total_update_ms = 0.0
+        self.total_draw_ms = 0.0
+        self.total_flip_ms = 0.0
 
         self.paused = False
         self.pause_overlay = PauseOverlay()
@@ -99,12 +106,20 @@ class Engine:
 
         # poll events and update the screen
         while self.running:
+            dt = self.clock.tick(0) / 1000.0
+
             # process input events
             self.process_input()
 
+            start = time.perf_counter()
+
             # update and draw the scene
             if not self.paused:
-                self.scene.update()
+                self.scene.update(dt)
+
+            update_ms = (time.perf_counter() - start) * 1000
+
+            start = time.perf_counter()
 
             # update the camera to follow the player
             target = self.scene.get_camera_target()
@@ -127,8 +142,11 @@ class Engine:
             # draw the scene
             self.scene.draw(self.screen, self.camera)
 
+            draw_ms = (time.perf_counter() - start) * 1000
+
+            start = time.perf_counter()
+
             if self.paused:
-                # self.scene.draw_pause(self.screen)
                 self.pause_overlay.draw(self.screen)
 
             self.pause_button.text = "RESUME" if self.paused else "PAUSE"
@@ -137,20 +155,34 @@ class Engine:
             # update the display
             pygame.display.flip()
 
+            flip_ms = (time.perf_counter() - start) * 1000
+
+            self.total_update_ms += update_ms
+            self.total_draw_ms += draw_ms
+            self.total_flip_ms += flip_ms
+
+            self.profile_frames += 1
+            self.profile_timer += dt
+
             if pygame.time.get_ticks() % 1000 < 20:  # Print FPS every second
                 print(f"FPS: {self.clock.get_fps():.2f}")
+
+            if self.profile_timer >= 1.0:
+                frames = self.profile_frames
+
                 print(
-                    "RENDER:",
-                    "scene=",
-                    id(self.scene),
-                    "surface=",
-                    id(self.screen),
-                    "game_over=",
-                    self.scene.game_over,
+                    f"FPS: {self.clock.get_fps():.1f} | "
+                    f"Update: {self.total_update_ms / frames:.2f} ms | "
+                    f"Draw: {self.total_draw_ms / frames:.2f} ms | "
+                    f"Flip: {self.total_flip_ms / frames:.2f} ms"
                 )
 
-            # limit the frame rate to 60 frames per second
-            self.clock.tick(60)
+                self.profile_timer = 0.0
+                self.profile_frames = 0
+
+                self.total_update_ms = 0.0
+                self.total_draw_ms = 0.0
+                self.total_flip_ms = 0.0
 
             await asyncio.sleep(0)  # Yield control to the event loop
 
