@@ -15,10 +15,15 @@ from .snake import Snake
 class SnakeScene(Scene):
     """Represents the game scene for the snake game."""
 
+    draws_own_background = True
+
     WORLD_WIDTH = 640
     WORLD_HEIGHT = 640
 
     def __init__(self, input_manager):
+        self._background_cache = None
+        self._background_cache_key = None
+
         texture_path = (
             Path(__file__).resolve().parents[2]
             / "page"
@@ -26,8 +31,6 @@ class SnakeScene(Scene):
             / "image_baaad149.jpg"
         )
         self.outside_texture = pygame.image.load(str(texture_path)).convert()
-        self._outside_background = None
-        self._outside_background_size = None
 
         super().__init__()
 
@@ -44,9 +47,6 @@ class SnakeScene(Scene):
 
         self.game_over_text = Text("GAME OVER", size=36, color=Colors.CYBER_RED_CARMESI)
 
-        # self.restart_text = Text(
-        #     "PRESS R TO RESTART", size=22, color=Colors.CYBER_RED_CARMESI
-        # )
         self.restart_button = Button(
             "PRESS (R)",
             (0, 0, 220, 52),
@@ -54,11 +54,36 @@ class SnakeScene(Scene):
             background_color=Colors.CYBER_RED_CARMESI,
         )
 
-        self.pause_text = Text(
-            "PAUSED - PRESS (P) TO RESUME", size=24, color=Colors.NEON_AMBER
-        )
-
         self.reset_game()
+
+    def _get_background(self, screen, camera, paused=False):
+        size = screen.get_size()
+        cache_key = (size, camera.x, camera.y, self.game_over, paused)
+
+        if self._background_cache is None or self._background_cache_key != cache_key:
+            background = pygame.Surface(size).convert()
+            texture = self.outside_texture
+
+            # Llena la superficie con la textura.
+            for y in range(0, size[1], texture.get_height()):
+                for x in range(0, size[0], texture.get_width()):
+                    background.blit(texture, (x, y))
+
+            # Pinta el tablero encima de la textura.
+            board_rect = pygame.Rect(
+                -camera.x,
+                -camera.y,
+                self.WORLD_WIDTH,
+                self.WORLD_HEIGHT,
+            )
+
+            board_color = self.get_background_color(paused)
+            pygame.draw.rect(background, board_color, board_rect)
+
+            self._background_cache = background
+            self._background_cache_key = cache_key
+
+        return self._background_cache
 
     def reset_game(self):
         self.game_over = False
@@ -92,36 +117,8 @@ class SnakeScene(Scene):
         self.check_collisions()
         self.check_self_collision()
 
-    def draw(self, screen, camera):
-        size = screen.get_size()
-        screen_rect = screen.get_rect()
-
-        board_rect = pygame.Rect(
-            -camera.x,
-            -camera.y,
-            self.WORLD_WIDTH,
-            self.WORLD_HEIGHT,
-        )
-
-        if board_rect.contains(screen_rect):
-            screen.fill(Colors.CYBER_MIDNIGHT)
-        else:
-            if (
-                self._outside_background is None
-                or self._outside_background_size != size
-            ):
-                background = pygame.Surface(size).convert()
-                texture = self.outside_texture
-
-                for y in range(0, size[1], texture.get_height()):
-                    for x in range(0, size[0], texture.get_width()):
-                        background.blit(texture, (x, y))
-
-                self._outside_background = background
-                self._outside_background_size = size
-
-            screen.blit(self._outside_background, (0, 0))
-            pygame.draw.rect(screen, Colors.CYBER_MIDNIGHT, board_rect)
+    def draw(self, screen, camera, paused=False):
+        screen.blit(self._get_background(screen, camera, paused), (0, 0))
 
         super().draw(screen, camera)
 
@@ -145,12 +142,6 @@ class SnakeScene(Scene):
             self.game_over_text.draw_centered(screen, (center_x, center_y - 20))
             self.restart_button.rect.center = (center_x, center_y + 40)
             self.restart_button.draw(screen)
-
-    def draw_pause(self, screen):
-        self.pause_text.draw_centered(
-            screen,
-            (screen.get_width() // 2, screen.get_height() // 2),
-        )
 
     def get_camera_target(self):
         return self.snake

@@ -136,21 +136,22 @@ class Engine:
                 self.camera.x = 0
                 self.camera.y = 0
 
-            # clear the screen
-            self.screen.fill(self.scene.get_background_color(self.paused))
+            if not self.scene.draws_own_background:
+                # clear the screen
+                self.screen.fill(self.scene.get_background_color(self.paused))
 
             # draw the scene
-            self.scene.draw(self.screen, self.camera)
+            self.scene.draw(self.screen, self.camera, self.paused)
 
             draw_ms = (time.perf_counter() - start) * 1000
-
-            start = time.perf_counter()
 
             if self.paused:
                 self.pause_overlay.draw(self.screen)
 
             self.pause_button.text = "RESUME" if self.paused else "PAUSE"
             self.pause_button.draw(self.screen)
+
+            start = time.perf_counter()
 
             # update the display
             pygame.display.flip()

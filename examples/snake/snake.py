@@ -22,7 +22,6 @@ class Snake(Entity):
 
         self.cell_size = 32
         self.direction = None
-        self.frames = 0
         self.length = 1
         self.positions = [(x, y)]
         self.is_dead = False
