@@ -12,13 +12,15 @@ class Snake(Entity):
     UP = "UP"
     DOWN = "DOWN"
 
-    def __init__(self, x, y, input_manager):
+    def __init__(self, x, y, input_manager, sfx=None):
 
         super().__init__(
             x,
             y,
             color=Colors.CYBER_CYAN,
         )
+
+        self.sfx = sfx
 
         self.cell_size = 32
         self.direction = None
@@ -100,6 +102,9 @@ class Snake(Entity):
         if self.move_timer >= self.move_interval:
             self.move_timer -= self.move_interval
             self.move()
+
+            if self.sfx is not None:
+                self.sfx.play_move()
 
     def on_collision(self, other):
         # change snake when it collides with food

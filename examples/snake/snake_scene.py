@@ -20,7 +20,7 @@ class SnakeScene(Scene):
     WORLD_WIDTH = 640
     WORLD_HEIGHT = 640
 
-    def __init__(self, input_manager):
+    def __init__(self, input_manager, sfx=None):
         self._background_cache = None
         self._background_cache_key = None
 
@@ -34,9 +34,11 @@ class SnakeScene(Scene):
 
         super().__init__()
 
+        self.sfx = sfx
+
         self.game_over = False
         self.input_manager = input_manager
-        self.snake = Snake(100, 100, input_manager)
+        self.snake = Snake(100, 100, input_manager, self.sfx)
         self.entities.append(self.snake)
         self.food = Food(320, 320)
         self.entities.append(self.food)
@@ -87,7 +89,7 @@ class SnakeScene(Scene):
 
     def reset_game(self):
         self.game_over = False
-        self.snake = Snake(100, 100, self.input_manager)
+        self.snake = Snake(100, 100, self.input_manager, self.sfx)
 
         random_x = (
             random.randint(0, self.WORLD_WIDTH // self.snake.cell_size - 1)
@@ -107,6 +109,15 @@ class SnakeScene(Scene):
     def restart_game(self):
         print("Restarting game...")
         self.reset_game()
+
+    def end_game(self):
+        if self.game_over:
+            return
+
+        self.game_over = True
+
+        if self.sfx is not None:
+            self.sfx.game_over.play()
 
     def update(self, dt):
         if self.game_over:
@@ -153,11 +164,15 @@ class SnakeScene(Scene):
             or self.snake.y < 0
             or self.snake.y >= self.WORLD_HEIGHT
         ):
-            self.game_over = True
+            # self.game_over = True
+            self.end_game()
 
     def check_collisions(self):
         # check for collision between snake and food
         if self.snake.rect.colliderect(self.food.rect):
+            if self.sfx is not None:
+                self.sfx.pickup.play()
+
             self.snake.on_collision(self.food)
             self.food.on_collision(self.snake)
 
@@ -180,7 +195,8 @@ class SnakeScene(Scene):
             print("Game Over! Snake collided with itself.")
             print(f"head={head}, body={body}")
             self.snake.is_dead = True
-            self.game_over = True
+            # self.game_over = True
+            self.end_game()
 
     def handle_event(self, event):
         if self.game_over and event.type == pygame.KEYDOWN and event.key == pygame.K_r:
