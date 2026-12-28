@@ -18,6 +18,8 @@ class Engine:
         # pygame setup
         pygame.init()
 
+        self.sfx = None
+
         self.profile_timer = 0.0
         self.profile_frames = 0
 
@@ -64,6 +66,13 @@ class Engine:
         )
 
         for event in pygame.event.get():
+            if self.sfx is not None and event.type in (
+                pygame.FINGERDOWN,
+                pygame.MOUSEBUTTONDOWN,
+                pygame.KEYDOWN,
+            ):
+                self.sfx.unlock()
+
             if event.type in pointer_events:
                 if event.type in (
                     pygame.MOUSEBUTTONDOWN,
@@ -74,7 +83,7 @@ class Engine:
                 consumed, clicked = self.pause_button.handle_event(event, self.screen)
 
                 if clicked:
-                    self.paused = not self.paused
+                    self.toggle_pause()
                     print("PAUSED:", self.paused)
 
                 if consumed:
@@ -96,10 +105,17 @@ class Engine:
                     self.running = False
                     print("Exiting game...")
                 elif event.key == pygame.K_p:
-                    self.paused = not self.paused
+                    self.toggle_pause()
                     print("Game paused." if self.paused else "Game resumed.")
                 elif self.scene is not None and not self.paused:
                     self.scene.handle_event(event)
+
+    def toggle_pause(self):
+        self.paused = not self.paused
+
+        if self.sfx is not None:
+            sound = self.sfx.pause_on if self.paused else self.sfx.pause_off
+            sound.play()
 
     async def start(self):
         print("ENGINE START:", id(self))
