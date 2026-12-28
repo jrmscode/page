@@ -8,7 +8,7 @@ SAMPLE_RATE = 44100
 
 
 def _build_sound(samples):
-    """Crea un Sound desde muestras PCM mono de 16 bits."""
+    """Build a pygame Sound object from a list of float samples."""
     pcm = bytearray(len(samples) * 2)
 
     for i, sample in enumerate(samples):
@@ -19,6 +19,8 @@ def _build_sound(samples):
 
 
 class CyberpunkSFX:
+    """A collection of cyberpunk-style sound effects for the game."""
+
     def __init__(self):
         # Asegura que el mixer esté listo (compatible con Pygbag/WebAudio)
         if not pygame.mixer.get_init():

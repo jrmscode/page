@@ -21,6 +21,7 @@ class Snake(Entity):
         )
 
         self.sfx = sfx
+        self.move_count = 0
 
         self.cell_size = 32
         self.direction = None
@@ -103,7 +104,9 @@ class Snake(Entity):
             self.move_timer -= self.move_interval
             self.move()
 
-            if self.sfx is not None:
+            self.move_count += 1
+
+            if self.sfx is not None and self.move_count % 2 == 0:
                 self.sfx.play_move()
 
     def on_collision(self, other):
