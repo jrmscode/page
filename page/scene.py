@@ -4,16 +4,18 @@ from page.colors import Colors
 class Scene:
     """A scene that contains a list of entities."""
 
+    draws_own_background = False
+
     def __init__(self):
         self.entities = []
 
-    def update(self):
+    def update(self, dt):
         for entity in self.entities:
-            entity.update()
+            entity.update(dt)
 
         self.check_collisions()
 
-    def draw(self, screen, camera):
+    def draw(self, screen, camera, paused=False):
         for entity in self.entities:
             entity.draw(screen, camera)
 
@@ -28,6 +30,3 @@ class Scene:
 
     def get_background_color(self, paused=False):
         return Colors.BLACK
-
-    def draw_pause(self, screen):
-        pass
