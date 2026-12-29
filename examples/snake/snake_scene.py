@@ -164,7 +164,7 @@ class SnakeScene(Scene):
             or self.snake.y < 0
             or self.snake.y >= self.WORLD_HEIGHT
         ):
-            # self.game_over = True
+            self.snake.is_dead = True
             self.end_game()
 
     def check_collisions(self):
