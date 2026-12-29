@@ -26,6 +26,17 @@ class CyberpunkSFX:
         if not pygame.mixer.get_init():
             pygame.mixer.init(frequency=SAMPLE_RATE, size=-16, channels=1, buffer=512)
 
+        unlock_samples = []
+        duration = 0.01
+
+        for i in range(int(SAMPLE_RATE * duration)):  # 10 ms
+            t = i / SAMPLE_RATE
+            envelope = 1.0 - t / duration
+            unlock_samples.append(math.sin(2 * math.pi * 440 * t) * envelope * 0.04)
+
+        self._unlock_sound = _build_sound(unlock_samples)
+        self._audio_unlocked = False
+
         # Variaciones sutiles para el movimiento (evita sonido repetitivo)
         self.move_variants = [
             self._gen_move(pitch_shift=0.95),
@@ -38,10 +49,6 @@ class CyberpunkSFX:
         self.pause_on = self._gen_pause(opening=True)
         self.pause_off = self._gen_pause(opening=False)
         self.game_over = self._gen_game_over()
-
-        self._unlock_sound = pygame.mixer.Sound(buffer=bytes(256))
-        self._unlock_sound.set_volume(0)
-        self._audio_unlocked = False
 
     def play_move(self):
         random.choice(self.move_variants).play()

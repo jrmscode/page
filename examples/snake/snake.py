@@ -1,5 +1,6 @@
 import pygame
 
+from examples.snake.food import Food
 from page.colors import Colors
 from page.entity import Entity
 
@@ -22,6 +23,7 @@ class Snake(Entity):
 
         self.sfx = sfx
         self.move_count = 0
+        self.eat_animation_timer = 0.0
 
         self.cell_size = 32
         self.direction = None
@@ -35,14 +37,79 @@ class Snake(Entity):
 
     def draw(self, screen, camera):
         segments = self.positions[-self.length :]
-        for index, (x, y) in enumerate(segments):
-            color = self.color
 
-            if index == len(segments) - 1 and self.is_dead:
-                color = Colors.CYBER_RED_CARMESI
-
+        for x, y in segments[:-1]:
             pygame.draw.rect(
-                screen, color, (x - camera.x, y - camera.y, self.width, self.height)
+                screen,
+                self.color,
+                (x - camera.x, y - camera.y, self.width, self.height),
+                border_radius=4,
+            )
+
+        self.draw_head(screen, camera)
+
+    def draw_head(self, screen, camera):
+        head_x, head_y = self.positions[-1]
+
+        rect = pygame.Rect(
+            head_x - camera.x,
+            head_y - camera.y,
+            self.width,
+            self.height,
+        )
+
+        color = Colors.CYBER_RED_CARMESI if self.is_dead else self.color
+
+        pygame.draw.rect(
+            screen,
+            color,
+            rect,
+            border_radius=5,
+        )
+
+        if self.eat_animation_timer > 0:
+            pygame.draw.rect(
+                screen,
+                Colors.CYBER_PINK,
+                rect,
+                2,
+                border_radius=5,
+            )
+
+        eye_color = (255, 255, 255)
+
+        if self.direction == self.RIGHT:
+            eyes = [
+                (rect.right - 8, rect.top + 8),
+                (rect.right - 8, rect.bottom - 8),
+            ]
+
+        elif self.direction == self.LEFT:
+            eyes = [
+                (rect.left + 8, rect.top + 8),
+                (rect.left + 8, rect.bottom - 8),
+            ]
+
+        elif self.direction == self.UP:
+            eyes = [
+                (rect.left + 8, rect.top + 8),
+                (rect.right - 8, rect.top + 8),
+            ]
+
+        elif self.direction == self.DOWN:
+            eyes = [
+                (rect.left + 8, rect.bottom - 8),
+                (rect.right - 8, rect.bottom - 8),
+            ]
+        else:
+            eyes = []
+
+        for eye in eyes:
+            pygame.draw.circle(
+                screen,
+                eye_color,
+                eye,
+                3,
             )
 
     def handle_input(self):
@@ -96,6 +163,8 @@ class Snake(Entity):
     def update(self, dt):
         self.handle_input()
 
+        self.eat_animation_timer = max(0.0, self.eat_animation_timer - dt)
+
         if self.direction is None or self.is_dead:
             return
 
@@ -111,5 +180,7 @@ class Snake(Entity):
 
     def on_collision(self, other):
         # change snake when it collides with food
-        self.length += 1
-        print("Snake updated length to", self.length)
+        if isinstance(other, Food):
+            self.length += 1
+            self.eat_animation_timer = 0.2
+            print("Snake updated length to", self.length)
